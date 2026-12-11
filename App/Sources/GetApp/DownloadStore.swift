@@ -264,6 +264,15 @@ import os
     // Accept inbound connections so other clients (e.g. Transmission)
     // can connect to us as a peer.
     settings.useInbound = true
+    #if DEBUG
+      // The showcase video (Videos/Get) runs a local tracker and seeder on 127.0.0.1: `--tracker-peers-only` keeps
+      // a torrent to the peers its tracker names (no DHT, no PEX, no listener), so the demo reaches nothing else.
+      if CommandLine.arguments.contains("--tracker-peers-only") {
+        settings.useDHT = false
+        settings.usePEX = false
+        settings.useInbound = false
+      }
+    #endif
 
     let session = TorrentSession(torrent: torrent, settings: settings)
     sessions[id] = session

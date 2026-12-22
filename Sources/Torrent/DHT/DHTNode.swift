@@ -3,6 +3,8 @@ import Foundation
 
 #if os(Windows)
   import WinSDK
+#elseif canImport(Android)
+  import Android
 #endif
 
 /// Thrown by DHT operations.

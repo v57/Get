@@ -41,7 +41,7 @@ let package = Package(
       ])
   ])
 
-#if os(Windows) || os(Linux)
+#if os(Windows) || os(Linux) || V57_ANDROID
 // Off Apple platforms SwiftUI and the frameworks the app imports (CryptoKit, Network, os) are v57/SwiftUI's stand-ins.
 // Only here: on Apple platforms the app uses Apple's SwiftUI, and v57/SwiftUI (with its swift-syntax) stays out of the
 // package graph Xcode resolves.
@@ -81,5 +81,13 @@ package.targets.append(
     name: "Get", dependencies: ["GetApp", .product(name: "SwiftUI", package: "SwiftUI")],
     swiftSettings: appSettings))
 package.products.append(.executable(name: "Get", targets: ["Get"]))
+#elseif V57_ANDROID
+// On Android the app is a shared library the Kotlin host loads (SwiftUI's Android/scripts/build-app --package-path
+// <this folder> --product GetAndroid).
+package.targets.append(
+  .target(
+    name: "Get", dependencies: ["GetApp", .product(name: "SwiftUI", package: "SwiftUI")],
+    swiftSettings: appSettings))
+package.products.append(.library(name: "GetAndroid", type: .dynamic, targets: ["Get"]))
 #endif
 #endif

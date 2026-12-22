@@ -42,7 +42,7 @@ let package = Package(
       swiftSettings: [.enableUpcomingFeature("ApproachableConcurrency")], ),
   ])
 
-#if os(Windows) || os(Linux)
+#if os(Windows) || os(Linux) || V57_ANDROID
 // Off Apple platforms the frameworks the libraries import (CryptoKit, Network, os) are v57/SwiftUI's stand-ins. Only
 // here: v57/SwiftUI (with its swift-syntax) stays out of the package graph Xcode resolves.
 package.dependencies += [v57("SwiftUI")]

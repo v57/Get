@@ -1,6 +1,10 @@
 import CryptoKit
 import Foundation
 
+#if canImport(Android)
+  import Android
+#endif
+
 /// Errors thrown by `DiskWriter`.
 public enum DiskWriterError: Error, Equatable, Sendable {
   /// The piece payload did not match the torrent-derived piece size.

@@ -143,12 +143,12 @@ struct URLDownloadSheet: View {
       FormCard {
         FormRow(
           "URL", systemImage: "link", hue: .blue, error: linkError,
-          field: TextField("URL", text: $link, prompt: Text("https://example.com/file.zip")))
+          field: TextField("URL", text: $link, prompt: Text("https://example.com/file.zip")).kitTextContent(.url))
         FormRow(
           "Checksum", systemImage: "key", hue: .gray,
           error: checksumInvalid ? "Not a SHA-256, SHA-512, SHA-1 or MD5 checksum" : nil,
           field: TextField("Checksum", text: $checksumText, prompt: Text("Optional: SHA-256, SHA-1 or MD5"))
-            .kitFont(.mono))
+            .kitFont(.mono).kitTextContent(.verbatim))
         if offersDevices {
           // The devices of one account at a time; switching it starts the pick over.
           VaultAccountScope(selection: $accountID) { vault in
@@ -210,8 +210,10 @@ struct URLDownloadSheet: View {
   /// metadata from peers yet, only open a .torrent file.
   static func parse(_ text: String) -> URL? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard let url = URL(string: trimmed), let scheme = url.scheme?.lowercased() else { return nil }
-    switch scheme {
+    guard let scheme = URL(string: trimmed)?.scheme else { return nil }
+    // The case of a scheme doesn't matter ("Http://…"), but Foundation off Apple's platforms only takes lowercase.
+    guard let url = URL(string: scheme.lowercased() + trimmed.dropFirst(scheme.count)) else { return nil }
+    switch scheme.lowercased() {
     case "http", "https": return url.host() == nil ? nil : url
     default: return nil
     }

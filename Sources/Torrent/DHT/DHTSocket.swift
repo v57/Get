@@ -3,6 +3,11 @@ import Foundation
 #if os(Windows)
   import WinSDK
   typealias DHTDescriptor = SOCKET
+#elseif canImport(Android)
+  import Android
+  typealias DHTDescriptor = Int32
+  /// `DHTSocket.close` hides the plain name, and Bionic's functions can't be named through their module.
+  private func systemClose(_ fd: Int32) -> Int32 { close(fd) }
 #elseif canImport(Glibc)
   import Glibc
   typealias DHTDescriptor = Int32
@@ -42,6 +47,9 @@ enum DHTSocket {
     #elseif canImport(Glibc)
       _ = shutdown(fd, Int32(SHUT_RDWR))
       _ = Glibc.close(fd)
+    #elseif canImport(Android)
+      _ = shutdown(fd, Int32(SHUT_RDWR))
+      _ = systemClose(fd)
     #else
       _ = shutdown(fd, SHUT_RDWR)
       _ = Darwin.close(fd)
@@ -85,12 +93,13 @@ enum DHTSocket {
   static func send(_ fd: DHTDescriptor, _ data: Data, to endpoint: sockaddr_in) {
     var ep = endpoint
     data.withUnsafeBytes { raw in
+      guard let bytes = raw.baseAddress else { return }
       withUnsafePointer(to: &ep) { ptr in
         ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) {
           #if os(Windows)
-            _ = sendto(fd, raw.baseAddress?.assumingMemoryBound(to: CChar.self), Int32(data.count), 0, $0, length)
+            _ = sendto(fd, bytes.assumingMemoryBound(to: CChar.self), Int32(data.count), 0, $0, length)
           #else
-            _ = sendto(fd, raw.baseAddress, data.count, 0, $0, length)
+            _ = sendto(fd, bytes, data.count, 0, $0, length)
           #endif
         }
       }

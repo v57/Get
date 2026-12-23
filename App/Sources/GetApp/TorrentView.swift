@@ -362,7 +362,7 @@ private struct DownloadRow: View {
       Button("Retry", systemImage: "arrow.clockwise", action: onRetry).buttonStyle(.kitIcon).kitHelp("Retry")
     // A file saved on another device isn't on this Mac to show.
     case .completed where item.device == nil:
-      Button("Show in Finder", systemImage: "folder", action: onReveal).buttonStyle(.kitIcon)
+      Button("Show in \(KitDesktop.fileManagerName)", systemImage: "folder", action: onReveal).buttonStyle(.kitIcon)
         .kitHelp("Show in \(KitDesktop.fileManagerName)")
     default:
       EmptyView()

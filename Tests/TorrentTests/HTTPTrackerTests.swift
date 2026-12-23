@@ -92,7 +92,7 @@ import Testing
   #expect(announce.query["downloaded"] == "0")
   #expect(announce.query["left"] == "0")
   #expect(announce.query["compact"] == "1")
-  #expect(announce.query["numwant"] == "50")
+  #expect(announce.query["numwant"] == "200")
   #expect(announce.query["event"] == "started")
 }
 

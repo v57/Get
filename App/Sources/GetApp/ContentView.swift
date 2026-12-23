@@ -57,7 +57,9 @@ public struct GetApp: App {
     #endif
   }()
 
-  fileprivate func open(_ urls: [URL]) {
+  func open(_ urls: [URL]) { Self.open(urls) }
+
+  static func open(_ urls: [URL]) {
     Self.log.info("Open With: \(urls.map(\.path), privacy: .public)")
     if let store = Self.store {
       for url in urls { Task { await store.open(url: url) } }

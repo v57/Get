@@ -26,6 +26,15 @@ struct TorrentView: View {
   }
 
   var body: some View {
+    #if os(macOS)
+      content
+    #else
+      // The Mac's app delegate gets them (AppDelegate).
+      content.onOpenURL { AppDelegate.open([$0]) }
+    #endif
+  }
+
+  private var content: some View {
     NavigationSplitView(columnVisibility: $columns) {
       // The sidebar has its own toggle; the kit's toolbar brings a hidden sidebar back.
       sidebar.kitSidebarColumn().toolbar(removing: .sidebarToggle)

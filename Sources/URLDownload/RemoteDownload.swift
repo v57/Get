@@ -31,13 +31,17 @@ public struct RemoteDownload: Sendable, Equatable {
     case failed(String)
   }
 
-  /// The command for the device's login shell: a POSIX `sh` script, whatever shell the user has there.
+  /// The command for the device's login shell: a POSIX `sh` script, whatever shell the user has there. It needs no
+  /// terminal (a Mac lets Get's key in without one), so nothing hangs it up when the connection goes: it stops once its
+  /// input ends, which the app keeps open while it wants the file.
   public var command: String {
     var script = """
       d="$HOME/Downloads"; mkdir -p "$d" && cd "$d" || exit 1
       n=\(Self.quoted(fileName)); p="$n.get-part"
-      if command -v curl >/dev/null 2>&1; then curl -fL --retry 3 -C - -# -o "$p" \(Self.quoted(url.absoluteString)) || exit $?
-      elif command -v wget >/dev/null 2>&1; then wget -c --progress=bar:force -O "$p" \(Self.quoted(url.absoluteString)) || exit $?
+      exec 3<&0
+      fetch() { "$@" 3<&- & c=$!; { cat <&3; kill $c; } >/dev/null 2>&1 & w=$!; wait $c; r=$?; kill $w 2>/dev/null; return $r; }
+      if command -v curl >/dev/null 2>&1; then fetch curl -fL --retry 3 -C - -# -o "$p" \(Self.quoted(url.absoluteString)) || exit $?
+      elif command -v wget >/dev/null 2>&1; then fetch wget -c --progress=bar:force -O "$p" \(Self.quoted(url.absoluteString)) || exit $?
       else echo "GET-ERROR:Neither curl nor wget is installed there."; exit 127; fi
       case "$n" in *.*) s="${n%.*}"; e=".${n##*.}";; *) s="$n"; e="";; esac
       f="$n"; i=2; while [ -e "$f" ]; do f="$s ($i)$e"; i=$((i+1)); done

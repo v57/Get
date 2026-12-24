@@ -46,7 +46,10 @@ import Testing
       let pipe = Pipe()
       process.standardOutput = pipe
       process.standardError = pipe
+      let input = Pipe()
+      process.standardInput = input
       try process.run()
+      defer { try? input.fileHandleForWriting.close() }
       let output = pipe.fileHandleForReading.readDataToEndOfFile()
       process.waitUntilExit()
       #expect(process.terminationStatus == 0)
@@ -60,5 +63,30 @@ import Testing
     #expect(second.contains(.saved(path: home.path + "/Downloads/file (2).bin")))
     #expect(try Data(contentsOf: home.appendingPathComponent("Downloads/file (2).bin")) == bytes)
     #expect(!FileManager.default.fileExists(atPath: home.path + "/Downloads/file.bin.get-part"))
+  }
+
+  /// Stop closes the connection: the command's input ends, and the transfer with it, before the file is whole.
+  @Test func theCommandStopsWhenItsInputEnds() async throws {
+    let home = FileManager.default.temporaryDirectory.appendingPathComponent("remote-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: home) }
+    let source = home.appendingPathComponent("slow.bin")
+    #expect(mkfifo(source.path, 0o600) == 0)
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/bin/zsh")
+    process.arguments = ["-c", RemoteDownload(url: source).command]
+    process.environment = ["HOME": home.path, "PATH": "/usr/bin:/bin"]
+    let input = Pipe()
+    process.standardInput = input
+    process.standardOutput = FileHandle.nullDevice
+    process.standardError = FileHandle.nullDevice
+    try process.run()
+    try await Task.sleep(for: .milliseconds(500))
+    #expect(process.isRunning)
+    try input.fileHandleForWriting.close()
+    for _ in 0..<50 where process.isRunning { try await Task.sleep(for: .milliseconds(100)) }
+    #expect(!process.isRunning)
+    if process.isRunning { process.terminate() } else { #expect(process.terminationStatus != 0) }
+    #expect(!FileManager.default.fileExists(atPath: home.path + "/Downloads/slow.bin"))
   }
 }

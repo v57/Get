@@ -681,6 +681,9 @@ import os
     items[index].state = .downloading
     items[index].error = nil
     items[index].finishedAt = nil
+    // Downloaded again: neither is this one's yet.
+    items[index].remotePath = nil
+    items[index].verifiedChecksum = nil
     if wasCompleted { saveFinished() }
     do {
       let (command, finished) = try HubDevices.start(download, on: host, in: vault) { [weak self] event in

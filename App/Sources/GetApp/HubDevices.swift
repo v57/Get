@@ -26,7 +26,8 @@ import VaultUI
     onEvent: @escaping @MainActor (RemoteDownload.Event) -> Void
   ) throws -> (command: SSHCommand, finished: Task<Int32?, Error>) {
     let server = try server(for: host, in: vault)
-    let command = SSHCommand(server: server, command: download.command)
+    // A Mac that let Get's key in (Vault ▸ Settings ▸ Remote) opens no terminal for it.
+    let command = SSHCommand(server: server, command: download.command, terminal: false)
     let parser = ParserBox()
     let finished = Task {
       try await command.run { data in

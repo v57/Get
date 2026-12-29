@@ -40,9 +40,11 @@ struct TorrentView: View {
       sidebar.kitSidebarColumn().toolbar(removing: .sidebarToggle)
     } detail: {
       detail
+        .kitPageChange(selected?.id)
         .kitToolbar(selected?.title ?? "Get") { title } tools: { tools }
         .kitSidebarToggle(columnVisibility: $columns)
     }
+    .kitPageHue(.accent)
     .kitDropTarget(
       isDropTargeted, label: "Drop to download", systemImage: "arrow.down", cornerRadius: KitMetrics.radiusWindow)
     .onDrop(of: [.fileURL, .url], isTargeted: $isDropTargeted) { providers in

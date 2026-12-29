@@ -12,6 +12,7 @@ struct TorrentView: View {
   @State private var store = DownloadStore()
   @State private var showImporter = false
   @State private var showURLSheet = false
+  @State private var showsInterface = false
   @State private var selectedID: String?
   @State private var search = ""
   @State private var isDropTargeted = false
@@ -232,7 +233,11 @@ struct TorrentView: View {
       }
     } bottomBar: {
       Button("Download a Link", systemImage: "link") { showURLSheet = true }
+      #if !os(macOS)
+        Button("Sounds & Motion", systemImage: "speaker.wave.2") { showsInterface = true }
+      #endif
     }
+    .kitInterfaceSheet(isPresented: $showsInterface)
   }
 
   private func row(_ item: DownloadStore.DownloadItem) -> some View {

@@ -14,10 +14,16 @@ public struct GetApp: App {
   /// once the user turns on automatic checks (never before), installed in place with a relaunch.
   private let updater = AppUpdater(github: "v57/Get", assetName: "Get.zip", accent: .kitHubRed)
 
+  #if os(macOS)
+    /// The settings' pane.
+    @State private var pane = "Privacy"
+  #endif
+
   public init() {
     updater.start()
     // The hosts Download on… lists sync on their own, whichever v57 apps this Mac runs.
     Vault.shared.startSync()
+    VaultInterface.follow()
   }
 
   public var body: some Scene {
@@ -25,10 +31,11 @@ public struct GetApp: App {
       .commands { UpdaterCommands(updater: updater) }
     #if os(macOS)
       Settings {
-        KitSettings(selection: .constant("Privacy"), window: .hiddenTitleBar) {
+        KitSettings(selection: $pane, window: .hiddenTitleBar) {
           SettingsPane("Privacy", systemImage: "hand.raised", hue: .blue) { VaultICloudCard() }
+          KitInterfacePane()
         }
-        .frame(width: 640, height: 360)
+        .frame(width: 640, height: 500)
         .componentKit(accent: .kitHubRed)
       }
       .windowStyle(.hiddenTitleBar)

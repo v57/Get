@@ -41,8 +41,9 @@ struct TorrentView: View {
       sidebar.kitSidebarColumn().toolbar(removing: .sidebarToggle)
     } detail: {
       detail
-        .kitPageChange(selected?.id)
         .kitToolbar(selected?.title ?? "Get") { title } tools: { tools }
+        // Round the toolbar: its words change with the page's, and the tools both pages have slide to their places.
+        .kitPageChange(selected?.id)
         .kitSidebarToggle(columnVisibility: $columns)
     }
     .kitPageHue(.accent)
